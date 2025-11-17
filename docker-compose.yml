@@ -1,0 +1,43 @@
+services:
+  mysqldb:
+    container_name: mysql-db
+    image: mysql:8
+    
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: productdb
+      # app.prop : Db = SDPDB-35
+      # MYSQL_USER: klu
+      # MYSQL_PASSWORD: klu
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql   # volume added here
+
+  backend:
+    container_name: lab14-2-backend
+    build:
+    
+      context: ./springbootexamproject
+      dockerfile: ../springbootexamproject/backend.Dockerfile
+    image: lab14-2-backend
+    ports:
+      - "2010:2000" # edo okati testing 
+    depends_on:
+      - mysqldb
+    restart: on-failure
+
+  frontend:
+    container_name: lab14-2-frontend
+    build:
+      context: ./reactexamapp
+      dockerfile: ../reactexamapp/frontend.Dockerfile
+    image: lab14-2-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+# Declare volumes at the bottom
+volumes:
+  mysql-data:
